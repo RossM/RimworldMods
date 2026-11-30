@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Patch>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>
+      Defs/GeneDef[
+        defName="Furskin" or
+        defName="XylScaleskin" or
+        defName="XylRockskin"
+      ]/displayCategory
+    </xpath>
+    <value>
+      <displayCategory>GM_BodyParts</displayCategory>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/XenotypeDef[defName="XylOmegabeaver"]/genes/li[text()="WoundHealing_Slow"]</xpath>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>
+      Defs/XenotypeDef[defName="XylDvergr" or defName="XylSteadling"]/genes/li[text()="XylStoic"]
+    </xpath>
+    <value>
+      <li>GM_MentallyResilient</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/XenotypeDef[defName="XylDvergr"]/genes/li[text()="MaxTemp_LargeIncrease"]</xpath>
+    <value>
+      <li>MaxTemp_SmallIncrease</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/GeneDef[defName="XylSolitary"]/biostatMet</xpath>
+    <value>
+      <biostatMet>2</biostatMet>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/XenotypeDef[defName="XylSuccuboid"]/genes</xpath>
+    <value>
+      <li>GM_Charming</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/XenotypeDef[defName="XylBossaps"]/genes</xpath>
+    <value>
+      <li>GM_PoorFineMotor</li>
+    </value>
+  </Operation>
+
+</Patch>
