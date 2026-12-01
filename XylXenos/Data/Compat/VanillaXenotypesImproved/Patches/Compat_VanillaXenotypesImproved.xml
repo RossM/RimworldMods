@@ -56,4 +56,18 @@
     </value>
   </Operation>
 
+  <!-- Match VXI's reduction to Fire Spew's five-day cooldown. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>
+      Defs/AbilityDef[
+        defName="XylOilSpray" or
+        defName="XylEMPBurst" or
+        defName="XylToxicBurst"
+      ]/cooldownTicksRange
+    </xpath>
+    <value>
+      <cooldownTicksRange>150000</cooldownTicksRange>
+    </value>
+  </Operation>
+
 </Patch>
