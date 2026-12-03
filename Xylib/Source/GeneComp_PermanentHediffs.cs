@@ -89,6 +89,8 @@ public class GeneComp_PermanentHediffs : GeneComp, IEventListener
 {
     public GeneCompProperties_PermanentHediffs Props => (GeneCompProperties_PermanentHediffs)props;
 
+    [Unsaved] private bool updatingHediffs = false;
+
     public override void CompPostPostAdd()
     {
         if (!Active)
@@ -115,58 +117,79 @@ public class GeneComp_PermanentHediffs : GeneComp, IEventListener
         DebugAssert.NotNull(Pawn.def.race);
         DebugAssert.NotNull(Pawn.def.race.body);
 
-        foreach (var hediffGiver in Props.hediffs)
+        // Avoid adding hediffs recursively
+        if (updatingHediffs)
+            return;
+
+        try
         {
-            if (hediffGiver.partsToAffect is not { Count: > 0 })
-                continue;
+            updatingHediffs = true;
 
-            List<BodyPartRecord> partsToAdd = [];
-            List<BodyPartRecord> partsToRemove = [];
-            HediffDef hediffDef = hediffGiver.hediff;
-            int partCount = 0;
-
-            foreach (BodyPartRecord part in Pawn.def.race.body.AllParts)
+            foreach (var hediffGiver in Props.hediffs)
             {
-                if (!hediffGiver.partsToAffect.Contains(part.def))
+                if (hediffGiver.partsToAffect is not { Count: > 0 })
                     continue;
 
-                bool alreadyHasHediff = false;
-                bool missingPart = false;
-                foreach (Hediff hediff in Pawn.health.hediffSet.hediffs)
+                List<BodyPartRecord> partsToAdd = [];
+                List<BodyPartRecord> partsToRemove = [];
+                HediffDef hediffDef = hediffGiver.hediff;
+                int partCount = 0;
+
+                foreach (BodyPartRecord part in Pawn.def.race.body.AllParts)
                 {
-                    if (hediff.Part != part)
+                    if (!hediffGiver.partsToAffect.Contains(part.def))
                         continue;
 
-                    if (hediff.def == hediffDef)
-                        alreadyHasHediff = true;
-                    else if (typeof(Hediff_AddedPart).IsAssignableFrom(hediff.def.hediffClass) ||
-                             typeof(Hediff_MissingPart).IsAssignableFrom(hediff.def.hediffClass))
-                        missingPart = true;
+                    bool alreadyHasHediff = false;
+                    bool missingPart = false;
+                    foreach (Hediff hediff in Pawn.health.hediffSet.hediffs)
+                    {
+                        if (hediff.Part != part)
+                            continue;
+
+                        if (hediff.def == hediffDef)
+                            alreadyHasHediff = true;
+                        else if (typeof(Hediff_AddedPart).IsAssignableFrom(hediff.def.hediffClass) ||
+                                 typeof(Hediff_MissingPart).IsAssignableFrom(hediff.def.hediffClass))
+                            missingPart = true;
+                    }
+
+                    if (alreadyHasHediff)
+                        partCount++;
+
+                    if (missingPart && alreadyHasHediff)
+                        partsToRemove.Add(part);
+                    else if (!missingPart && !alreadyHasHediff)
+                        partsToAdd.Add(part);
                 }
 
-                if (alreadyHasHediff)
-                    partCount++;
+                int maxToAdd = hediffGiver.countToAffect - partCount;
+                partsToAdd.Shuffle();
 
-                if (missingPart && alreadyHasHediff)
-                    partsToRemove.Add(part);
-                else if (!missingPart && !alreadyHasHediff)
-                    partsToAdd.Add(part);
+                if (maxToAdd > 0)
+                {
+                    foreach (BodyPartRecord part in partsToAdd)
+                    {
+                        Hediff hediff = HediffMaker.MakeHediff(hediffDef, Pawn, part);
+                        Pawn.health.AddHediff(hediff, part);
+                        
+                        // Some mods may immediately remove the added hediff, so check if it's there and only stop when
+                        // we have successfully added the hediff.
+                        if (Pawn.health.hediffSet.hediffs.Count(h => h.def == hediffDef) >= hediffGiver.countToAffect)
+                            break;
+                    }
+                }
+
+                foreach (BodyPartRecord part in partsToRemove)
+                {
+                    Hediff hediff = Pawn.health.hediffSet.hediffs.First(h => h.def == hediffDef && h.Part == part);
+                    Pawn.health.RemoveHediff(hediff);
+                }
             }
-
-            int maxToAdd = hediffGiver.countToAffect - partCount;
-            partsToAdd.Shuffle();
-
-            foreach (BodyPartRecord part in partsToAdd.Take(maxToAdd))
-            {
-                Hediff hediff = HediffMaker.MakeHediff(hediffDef, Pawn, part);
-                Pawn.health.AddHediff(hediff);
-            }
-
-            foreach (BodyPartRecord part in partsToRemove)
-            {
-                Hediff hediff = Pawn.health.hediffSet.hediffs.First(h => h.def == hediffDef && h.Part == part);
-                Pawn.health.RemoveHediff(hediff);
-            }
+        }
+        finally
+        {
+            updatingHediffs = false;
         }
     }
 
