@@ -19,13 +19,17 @@
     <xpath>Defs/XenotypeDef[defName="XylOmegabeaver"]/genes/li[text()="WoundHealing_Slow"]</xpath>
   </Operation>
 
-  <Operation Class="PatchOperationReplace">
-    <xpath>
-      Defs/XenotypeDef[defName="XylDvergr" or defName="XylSteadling"]/genes/li[text()="XylStoic"]
-    </xpath>
-    <value>
-      <li>GM_MentallyResilient</li>
-    </value>
+  <Operation Class="Xylib.PatchOperationReplaceGenes">
+    <entries>
+      <li>
+        <original>XylStoic</original>
+        <replacement>GM_MentallyResilient</replacement>
+      </li>
+      <!--<li>
+        <original>GM_Sharpsighted</original>
+        <replacement>XylTelescopicVision</replacement>
+      </li>-->
+    </entries>
   </Operation>
 
   <Operation Class="PatchOperationReplace">
