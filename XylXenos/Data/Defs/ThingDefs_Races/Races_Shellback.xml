@@ -5,7 +5,7 @@
   <ThingDef ParentName="BaseInsect">
     <defName>XylShellback</defName>
     <label>shellback</label>
-    <description>TODO</description>
+    <description>A genetically-engineered giant insect that resembles a cross between a beetle and a rhinoceros.</description>
     <statBases>
       <MoveSpeed>3.40</MoveSpeed>
       <ComfyTemperatureMin>-40</ComfyTemperatureMin>
